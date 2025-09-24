@@ -1,0 +1,181 @@
+// MongoDB Aggregation Queries for Sales Data Analysis
+// Dataset: sales Collection
+// ========================================================
+
+// Query 1: Calculate the total sales amount for each product category.
+db.sales.aggregate([
+  {
+    $group: {
+      _id: "$category",
+      totalSales: { $sum: "$amount" }
+    }
+  },
+  {
+    $sort: { totalSales: -1 }
+  }
+])
+// Expected Result: Electronics: 3300, Fashion: 800
+
+// ========================================================
+
+// Query 2: Determine the month-wise total sales amount.
+db.sales.aggregate([
+  {
+    $addFields: {
+      month: { $month: { $dateFromString: { dateString: "$date" } } },
+      year: { $year: { $dateFromString: { dateString: "$date" } } }
+    }
+  },
+  {
+    $group: {
+      _id: { month: "$month", year: "$year" },
+      totalSales: { $sum: "$amount" }
+    }
+  },
+  {
+    $sort: { "_id.year": 1, "_id.month": 1 }
+  }
+])
+// Expected Result: Jan 2024: 1000, Feb 2024: 1400, Mar 2024: 1300, Apr 2024: 400
+
+// ========================================================
+
+// Query 3: Identify the highest-selling product (by revenue).
+db.sales.aggregate([
+  {
+    $group: {
+      _id: "$product",
+      totalRevenue: { $sum: "$amount" }
+    }
+  },
+  {
+    $sort: { totalRevenue: -1 }
+  },
+  {
+    $limit: 1
+  }
+])
+// Expected Result: Laptop with total revenue of 1650
+
+// ========================================================
+
+// Query 4: Find the average sale amount across all transactions.
+db.sales.aggregate([
+  {
+    $group: {
+      _id: null,
+      averageAmount: { $avg: "$amount" }
+    }
+  }
+])
+// Expected Result: Average of 455.56
+
+// ========================================================
+
+// Query 5: Count the number of sales made in each month.
+db.sales.aggregate([
+  {
+    $addFields: {
+      month: { $month: { $dateFromString: { dateString: "$date" } } },
+      year: { $year: { $dateFromString: { dateString: "$date" } } }
+    }
+  },
+  {
+    $group: {
+      _id: { month: "$month", year: "$year" },
+      salesCount: { $sum: 1 }
+    }
+  },
+  {
+    $sort: { "_id.year": 1, "_id.month": 1 }
+  }
+])
+// Expected Result: Jan 2024: 2, Feb 2024: 3, Mar 2024: 2, Apr 2024: 2
+
+// ========================================================
+
+// Query 6: Determine the total sales per region.
+db.sales.aggregate([
+  {
+    $group: {
+      _id: "$region",
+      totalSales: { $sum: "$amount" }
+    }
+  },
+  {
+    $sort: { totalSales: -1 }
+  }
+])
+// Expected Result: North: 1300, West: 1850, South: 900, East: 50
+
+// ========================================================
+
+// Query 7: Identify the top 3 highest revenue-generating products.
+db.sales.aggregate([
+  {
+    $group: {
+      _id: "$product",
+      totalRevenue: { $sum: "$amount" }
+    }
+  },
+  {
+    $sort: { totalRevenue: -1 }
+  },
+  {
+    $limit: 3
+  }
+])
+// Expected Result: 1. Laptop: 1650, 2. TV: 1000, 3. Mobile: 500
+
+// ========================================================
+
+// Query 8: Find the total number of sales transactions per category.
+db.sales.aggregate([
+  {
+    $group: {
+      _id: "$category",
+      transactionCount: { $sum: 1 }
+    }
+  },
+  {
+    $sort: { transactionCount: -1 }
+  }
+])
+// Expected Result: Electronics: 5, Fashion: 4
+
+// ========================================================
+
+// Query 9: Determine the average sales amount for each region.
+db.sales.aggregate([
+  {
+    $group: {
+      _id: "$region",
+      averageSales: { $avg: "$amount" }
+    }
+  },
+  {
+    $sort: { averageSales: -1 }
+  }
+])
+// Expected Result: West: 925, North: 433.33, South: 300, East: 50
+
+// ========================================================
+
+// Query 10: Find the total sales for Electronics and Fashion categories separately.
+db.sales.aggregate([
+  {
+    $match: {
+      category: { $in: ["Electronics", "Fashion"] }
+    }
+  },
+  {
+    $group: {
+      _id: "$category",
+      totalSales: { $sum: "$amount" }
+    }
+  },
+  {
+    $sort: { totalSales: -1 }
+  }
+])
+// Expected Result: Electronics: 3300, Fashion: 800
